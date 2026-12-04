@@ -8,6 +8,18 @@
     <p><strong>Fee:</strong> {{ number_format($course->fee, 2) }}</p>
     <p><strong>Difficulty:</strong> {{ $course->difficulty }}</p>
     <p><strong>Active:</strong> {{ $course->is_active ? 'Yes' : 'No' }}</p>
-<a href="{{ route('courses.edit', $course) }}" class="btn">Edit Course</a>
-<a href="{{ route('courses.index') }}" class="btn btn-secondary">Back to Courses</a>
+
+    <div style="margin-top: 16px;">
+        @can('manage-course', $course)
+            <a href="{{ route('courses.edit', $course) }}" class="btn">Edit Course</a>
+
+            <form action="{{ route('courses.destroy', $course) }}" method="POST" style="display:inline;">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn">Delete</button>
+            </form>
+        @endcan
+
+        <a href="{{ route('courses.index') }}" class="btn-secondary">Back to Courses</a>
+    </div>
 </x-layouts.app>

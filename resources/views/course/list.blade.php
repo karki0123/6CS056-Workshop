@@ -2,9 +2,11 @@
 
     <h1>Courses</h1>
 
-    <a href="{{ route('courses.create') }}" class="btn">
-        Create Course
-    </a>
+    @auth
+        <a href="{{ route('courses.create') }}" class="btn">
+            Create Course
+        </a>
+    @endauth
 
     <table>
         <thead>
@@ -30,12 +32,17 @@
                     <td>{{ $course->is_active ? 'Yes' : 'No' }}</td>
 
                     <td>
-                        <a href="{{ route('courses.show', $course) }}" class="btn">View</a>
-                        <a href="{{ route('courses.edit', $course) }}" class="btn">Edit</a>
+                        <a href="{{ route('courses.show', $course) }}" class="btn-secondary">View</a>
 
-                        <x-delete-form
-                            :action="route('courses.destroy', $course)"
-                        />
+                        @can('manage-course', $course)
+                            <a href="{{ route('courses.edit', $course) }}" class="btn-secondary">Edit</a>
+
+                            <form action="{{ route('courses.destroy', $course) }}" method="POST" style="display:inline;">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn">Delete</button>
+                            </form>
+                        @endcan
                     </td>
                 </tr>
             @empty
