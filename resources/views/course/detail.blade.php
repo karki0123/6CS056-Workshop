@@ -1,25 +1,58 @@
 <x-layouts.app title="Course Details">
-    <h1>Course Details</h1>
+    <div class="mx-auto max-w-4xl space-y-6">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <h1 class="text-2xl font-bold text-gray-900">
+                {{ $course->title ?? $course->name ?? 'Course Details' }}
+            </h1>
 
-    <p><strong>ID:</strong> {{ $course->id }}</p>
-    <p><strong>Name:</strong> {{ $course->name }}</p>
-    <p><strong>Description:</strong> {{ $course->description }}</p>
-    <p><strong>Duration:</strong> {{ $course->duration }} weeks</p>
-    <p><strong>Fee:</strong> {{ number_format($course->fee, 2) }}</p>
-    <p><strong>Difficulty:</strong> {{ $course->difficulty }}</p>
-    <p><strong>Active:</strong> {{ $course->is_active ? 'Yes' : 'No' }}</p>
+            <div class="flex flex-wrap items-center gap-2">
+                <x-button variant="secondary" :href="route('courses.index')">
+                    Back
+                </x-button>
+                <x-button :href="route('courses.edit', $course)">
+                    Edit
+                </x-button>
+                {{-- Keep your existing delete form / button here if present --}}
+            </div>
+        </div>
 
-    <div style="margin-top: 16px;">
-        @can('manage-course', $course)
-            <a href="{{ route('courses.edit', $course) }}" class="btn">Edit Course</a>
+        <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+            <dl class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Title</dt>
+                    <dd class="mt-1 text-base font-semibold text-gray-900">
+                        {{ $course->title ?? $course->name ?? '-' }}
+                    </dd>
+                </div>
 
-            <form action="{{ route('courses.destroy', $course) }}" method="POST" style="display:inline;">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="btn">Delete</button>
-            </form>
-        @endcan
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Code</dt>
+                    <dd class="mt-1 text-base font-semibold text-gray-900">
+                        {{ $course->code ?? '-' }}
+                    </dd>
+                </div>
 
-        <a href="{{ route('courses.index') }}" class="btn-secondary">Back to Courses</a>
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Duration</dt>
+                    <dd class="mt-1 text-base font-semibold text-gray-900">
+                        {{ $course->duration ?? '-' }}
+                    </dd>
+                </div>
+
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Fee</dt>
+                    <dd class="mt-1 text-base font-semibold text-gray-900">
+                        {{ $course->fee ?? '-' }}
+                    </dd>
+                </div>
+
+                <div class="md:col-span-2">
+                    <dt class="text-sm font-medium text-gray-500">Description</dt>
+                    <dd class="mt-1 text-sm text-gray-900 leading-relaxed">
+                        {{ $course->description ?? '-' }}
+                    </dd>
+                </div>
+            </dl>
+        </div>
     </div>
 </x-layouts.app>

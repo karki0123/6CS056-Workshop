@@ -1,36 +1,51 @@
 <x-layouts.app title="Register">
-    <h1>Register</h1>
+    <div class="w-full max-w-md mx-auto rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+        <h1 class="mb-6 text-2xl font-bold text-gray-900">Register</h1>
 
-    @if ($errors->any())
-        <div class="alert-danger">
-            {{ $errors->first() }}
-        </div>
-    @endif
+        <form method="POST" action="{{ route('register') }}">
+            @csrf
 
-    <form method="POST" action="{{ route('register') }}">
-        @csrf
+            <x-form-input
+                name="name"
+                type="text"
+                label="Name"
+                required
+                autofocus
+            />
 
-        <div class="form-group">
-            <label for="name">Name</label>
-            <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus>
-        </div>
+            <x-form-input
+                name="email"
+                type="email"
+                label="Email"
+                required
+            />
 
-        <div class="form-group">
-            <label for="email">Email</label>
-            <input id="email" type="email" name="email" value="{{ old('email') }}" required>
-        </div>
+            <x-form-input
+                name="password"
+                type="password"
+                label="Password"
+                required
+            />
 
-        <div class="form-group">
-            <label for="password">Password</label>
-            <input id="password" type="password" name="password" required>
-        </div>
+            <x-form-input
+                name="password_confirmation"
+                type="password"
+                label="Confirm Password"
+                required
+            />
 
-        <div class="form-group">
-            <label for="password_confirmation">Confirm Password</label>
-            <input id="password_confirmation" type="password" name="password_confirmation" required>
-        </div>
+            <div class="mt-6 flex flex-col gap-4">
+                <x-button type="submit" class="w-full">
+                    Register
+                </x-button>
 
-        <button type="submit" class="btn">Register</button>
-        <a href="{{ route('login') }}" class="btn-secondary">Already have an account? Login</a>
-    </form>
+                <p class="text-center text-sm text-gray-600">
+                    Already have an account?
+                    <a href="{{ route('login') }}" class="font-medium text-blue-600 hover:text-blue-700 hover:underline">
+                        Login
+                    </a>
+                </p>
+            </div>
+        </form>
+    </div>
 </x-layouts.app>

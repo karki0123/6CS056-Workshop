@@ -1,26 +1,37 @@
 <x-layouts.app title="Login">
-    <h1>Login</h1>
+    <div class="w-full max-w-md mx-auto rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+        <h1 class="mb-6 text-2xl font-bold text-gray-900">Login</h1>
 
-    @if ($errors->any())
-        <div class="alert-danger">
-            {{ $errors->first() }}
-        </div>
-    @endif
+        <form method="POST" action="{{ route('login') }}">
+            @csrf
 
-    <form method="POST" action="{{ route('login') }}">
-        @csrf
+            <x-form-input
+                name="email"
+                type="email"
+                label="Email"
+                required
+                autofocus
+            />
 
-        <div class="form-group">
-            <label for="email">Email</label>
-            <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus>
-        </div>
+            <x-form-input
+                name="password"
+                type="password"
+                label="Password"
+                required
+            />
 
-        <div class="form-group">
-            <label for="password">Password</label>
-            <input id="password" type="password" name="password" required>
-        </div>
+            <div class="mt-6 flex flex-col gap-4">
+                <x-button type="submit" class="w-full">
+                    Login
+                </x-button>
 
-        <button type="submit" class="btn">Login</button>
-        <a href="{{ route('register') }}" class="btn-secondary">Need an account? Register</a>
-    </form>
+                <p class="text-center text-sm text-gray-600">
+                    Need an account?
+                    <a href="{{ route('register') }}" class="font-medium text-blue-600 hover:text-blue-700 hover:underline">
+                        Register
+                    </a>
+                </p>
+            </div>
+        </form>
+    </div>
 </x-layouts.app>

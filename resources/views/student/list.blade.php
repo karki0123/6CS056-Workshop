@@ -1,203 +1,72 @@
 <x-layouts.app title="Students">
+    <div class="space-y-6">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Students</h1>
+                <p class="mt-1 text-sm text-gray-600">
+                    View enrolled students, contact details, and course records.
+                </p>
+            </div>
 
-    <h1>Students</h1>
+            <x-button :href="route('students.create')">
+                Add Student
+            </x-button>
+        </div>
 
-    @auth
-        <a href="{{ route('students.create') }}" class="btn">
-            Create Student
-        </a>
-    @endauth
+        <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[600px] border-collapse text-left text-sm">
+                    <thead class="border-b border-gray-200 bg-gray-50 text-xs font-semibold uppercase tracking-wider text-gray-600">
+                        <tr>
+                            <th class="px-4 py-3">Name</th>
+                            <th class="px-4 py-3">Email</th>
+                            <th class="px-4 py-3">Course</th>
+                            <th class="px-4 py-3 text-right">Actions</th>
+                        </tr>
+                    </thead>
 
-    <div class="form-group">
-        <label for="student-search">Search Students</label>
-        <input
-            type="search"
-            id="student-search"
-            placeholder="Search students..."
-            autocomplete="off"
-        >
+                    <tbody class="divide-y divide-gray-200 text-gray-800">
+                        @forelse ($students as $student)
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap">
+                                    {{ $student->name }}
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    {{ $student->email }}
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    {{ $student->course->title ?? $student->course->name ?? '-' }}
+                                </td>
+                                <td class="px-4 py-3 text-right whitespace-nowrap">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <a href="{{ route('students.show', $student) }}"
+                                           class="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 transition">
+                                            View
+                                        </a>
+                                        <a href="{{ route('students.edit', $student) }}"
+                                           class="inline-flex items-center rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 transition">
+                                            Edit
+                                        </a>
+                                        <x-delete-form :action="route('students.destroy', $student)" />
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="px-4 py-6 text-center text-sm text-gray-500">
+                                    No students found.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if (method_exists($students, 'links'))
+                <div class="border-t border-gray-200 px-4 py-3">
+                    {{ $students->links() }}
+                </div>
+            @endif
+        </div>
     </div>
-
-    <div id="student-search-error" role="alert" style="display: none;"></div>
-
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-
-        <tbody id="student-table-body">
-            {{-- Students will be loaded using Fetch API --}}
-        </tbody>
-    </table>
-
-    <div id="student-pagination">
-        <button
-            type="button"
-            id="student-previous"
-            disabled
-        >
-            Previous
-        </button>
-        <span id="student-page">
-            Page 1
-        </span>
-        <button
-            type="button"
-            id="student-next"
-        >
-            Next
-        </button>
-    </div>
-
-    <script>
-        let currentStudentPage = 1;
-        let lastStudentPage = 1;
-        let studentController = null;
-        let studentSearchTimeout = null;
-
-        const studentSearchInput = document.querySelector('#student-search');
-        const studentTableBody = document.querySelector('#student-table-body');
-        const studentError = document.querySelector('#student-search-error');
-        const previousButton = document.querySelector('#student-previous');
-        const nextButton = document.querySelector('#student-next');
-        const pageLabel = document.querySelector('#student-page');
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
-        const isAuthenticated = {{ auth()->check() ? 'true' : 'false' }};
-
-        function escapeHtml(value) {
-            return String(value ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
-        function setStudentError(message = '') {
-            if (!studentError) return;
-            if (!message) {
-                studentError.textContent = '';
-                studentError.style.display = 'none';
-                return;
-            }
-            studentError.textContent = message;
-            studentError.style.display = 'block';
-        }
-
-        function renderStudents(data) {
-            let studentTableRows = '';
-
-            if (!Array.isArray(data.students) || data.students.length === 0) {
-                studentTableRows = '<tr><td colspan="5">No students found.</td></tr>';
-                studentTableBody.innerHTML = studentTableRows;
-                return;
-            }
-
-            data.students.forEach(student => {
-                const authActions = isAuthenticated ? `
-                    <a href="/students/${encodeURIComponent(student.id)}/edit" class="btn-secondary">Edit</a>
-                    <form action="/students/${encodeURIComponent(student.id)}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this record?')">
-                        <input type="hidden" name="_token" value="${escapeHtml(csrfToken)}" autocomplete="off">
-                        <input type="hidden" name="_method" value="DELETE">
-                        <button type="submit" class="btn">Delete</button>
-                    </form>
-                ` : '';
-
-                studentTableRows += `
-                    <tr>
-                        <td>${escapeHtml(student.id)}</td>
-                        <td>${escapeHtml(student.name)}</td>
-                        <td>${escapeHtml(student.email)}</td>
-                        <td>${escapeHtml(student.phone)}</td>
-                        <td>
-                            <a href="/students/${encodeURIComponent(student.id)}" class="btn-secondary">View</a>
-                            ${authActions}
-                        </td>
-                    </tr>
-                `;
-            });
-
-            studentTableBody.innerHTML = studentTableRows;
-        }
-
-        function updateStudentPagination(currentPage, lastPage) {
-            previousButton.disabled = currentPage <= 1;
-            nextButton.disabled = currentPage >= lastPage;
-            pageLabel.textContent = `Page ${currentPage}`;
-        }
-
-        async function loadStudents(page = 1) {
-            if (studentController) {
-                studentController.abort();
-            }
-            studentController = new AbortController();
-
-            const search = studentSearchInput ? studentSearchInput.value.trim() : '';
-            const params = new URLSearchParams({
-                page: String(page),
-            });
-
-            if (search !== '') {
-                params.set('search', search);
-            }
-
-            try {
-                setStudentError('');
-                const response = await fetch(`/students/data?${params.toString()}`, {
-                    signal: studentController.signal,
-                    headers: {
-                        'Accept': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest',
-                    },
-                });
-
-                if (!response.ok) {
-                    throw new Error(`Request failed with status ${response.status}`);
-                }
-
-                const data = await response.json();
-                renderStudents(data);
-
-                currentStudentPage = Number(data.current_page ?? 1);
-                lastStudentPage = Number(data.last_page ?? 1);
-                updateStudentPagination(currentStudentPage, lastStudentPage);
-            } catch (error) {
-                if (error.name === 'AbortError') {
-                    return;
-                }
-                console.error('Student load error:', error);
-                setStudentError('Unable to load students right now. Please try again.');
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', function () {
-            loadStudents(1);
-        });
-
-        nextButton.addEventListener('click', function () {
-            if (currentStudentPage < lastStudentPage) {
-                loadStudents(currentStudentPage + 1);
-            }
-        });
-
-        previousButton.addEventListener('click', function () {
-            if (currentStudentPage > 1) {
-                loadStudents(currentStudentPage - 1);
-            }
-        });
-
-        studentSearchInput.addEventListener('input', function () {
-            clearTimeout(studentSearchTimeout);
-            studentSearchTimeout = setTimeout(() => {
-                loadStudents(1);
-            }, 300);
-        });
-    </script>
-
 </x-layouts.app>
